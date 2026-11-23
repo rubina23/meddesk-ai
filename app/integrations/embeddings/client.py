@@ -1,0 +1,47 @@
+import httpx
+
+from app.config import settings
+from app.shared.exceptions import AppException
+
+
+class EmbeddingClient:
+    def __init__(self) -> None:
+        self.base_url = settings.EMBEDDING_BASE_URL.rstrip("/")
+        self.model = settings.EMBEDDING_MODEL.strip()
+
+    async def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+
+        payload = {
+            "model": self.model,
+            "input": texts,
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(f"{self.base_url}/v1/embeddings", json=payload)
+        except httpx.RequestError as exc:
+            raise AppException(
+                status_code=502,
+                message="Unable to reach the embedding service.",
+            ) from exc
+
+        if response.status_code >= 400:
+            raise AppException(
+                status_code=502,
+                message="Embedding service rejected the request.",
+            )
+
+        data = response.json().get("data") or []
+        if len(data) != len(texts):
+            raise AppException(
+                status_code=502,
+                message="Embedding response count did not match input texts.",
+            )
+
+        return [item["embedding"] for item in data]
+
+    async def embed_query(self, text: str) -> list[float]:
+        vectors = await self.embed_texts([text])
+        return vectors[0]
