@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedDesk AI — Clinic & Diagnostic Operations Console</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #14213d;
+        --muted: #5c6b73;
+        --primary: #0f766e;
+        --primary-hover: #115e59;
+        --border: #dce3ec;
+        --badge-bg: #e6f4f1;
+        --badge-text: #0f766e;
+      }
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      header p {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .api-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.9rem;
+      }
+      input,
+      select,
+      textarea {
+        background: #fff;
+        color: var(--text);
+        width: 100%;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      button {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: var(--primary-hover);
+      }
+      button.secondary {
+        background: #334155;
+      }
+      button.secondary:hover {
+        background: #1e293b;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 1.05rem;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .field {
+        margin-bottom: 8px;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        font-weight: 600;
+      }
+      pre,
+      .output-box {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        overflow-x: auto;
+        max-height: 240px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .chat-log {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 260px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .msg {
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+      .msg.user {
+        background: #e0f2fe;
+        align-self: flex-end;
+        max-width: 85%;
+      }
+      .msg.assistant {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        align-self: flex-start;
+        max-width: 92%;
+      }
+      .meta {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>MedDesk AI Console</h1>
+        <p>
+          Clinic & Diagnostic Operations Assistant • Auth, CRUD, RAG & Tool
+          Calling
+        </p>
+      </div>
+      <div class="api-bar">
+        <input
+          id="baseUrl"
+          style="width: 240px"
+          value="http://localhost:8000"
+          placeholder="Backend Base URL"
+        />
+        <span id="authStatus" class="status-pill">Not logged in</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. Authentication -->
+      <section class="card">
+        <h2>1. Staff / Admin Login</h2>
+        <div class="field">
+          <label>Email</label>
+          <input id="loginEmail" type="email" value="admin@meddesk.local" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="loginPassword" type="password" value="AdminPass123!" />
+        </div>
+        <div class="row">
+          <button onclick="loginUser()">Login (JWT)</button>
+          <button class="secondary" onclick="checkMe()">Check /auth/me</button>
+        </div>
+        <div id="authOutput" class="output-box">Ready to authenticate.</div>
+      </section>
+
+      <!-- 2. Medical Services Catalog -->
+      <section class="card">
+        <h2>2. Medical Services Catalog (CRUD & Search)</h2>
+        <div class="row">
+          <input id="serviceSearch" placeholder="Search (e.g. CBC, HbA1c)" />
+          <button onclick="loadServices()">Search / List</button>
+        </div>
+        <div class="row">
+          <input id="svcCode" placeholder="Code (e.g. LAB-LIPID)" />
+          <input id="svcDept" placeholder="Dept (e.g. Biochemistry)" />
+        </div>
+        <div class="row">
+          <input id="svcName" placeholder="Service Name" />
+          <input
+            id="svcPrice"
+            type="number"
+            step="0.01"
+            placeholder="Price (BDT)"
+          />
+        </div>
+        <div class="field">
+          <input id="svcDesc" placeholder="Short description" />
+        </div>
+        <button onclick="createService()">Create Service (Admin)</button>
+        <div id="servicesOutput" class="output-box" style="margin-top: 10px">
+          Click "Search / List" to view services.
+        </div>
+      </section>
+
+      <!-- 3. AI Agent Chat (Tools + RAG + Multi-turn) -->
+      <section class="card">
+        <h2>3. AI Agent Chat (DB Tools + pgvector RAG)</h2>
+        <div id="chatLog" class="chat-log">
+          <div class="msg assistant">
+            Ask about test prices, patient appointments, or clinic SOP fasting
+            rules.
+          </div>
+        </div>
+        <div class="field">
+          <textarea
+            id="chatInput"
+            placeholder="e.g. What is the price of HbA1c and what are the fasting rules for lipid profile?"
+          ></textarea>
+        </div>
+        <div class="row">
+          <button onclick="sendChat()">Send Message</button>
+          <button class="secondary" onclick="clearChat()">Clear History</button>
+        </div>
+      </section>
+
+      <!-- 4. SOP Document Ingestion (RAG) -->
+      <section class="card">
+        <h2>4. Ingest Clinic SOP (pgvector RAG)</h2>
+        <div class="field">
+          <label>SOP Document Title</label>
+          <input id="sopTitle" value="Sample Collection & Fasting SOP v1.2" />
+        </div>
+        <div class="field">
+          <label>SOP Content</label>
+          <textarea id="sopContent">
+Fasting Blood Glucose and Lipid Profile patients must fast for 8 to 12 hours prior to sample collection. Plain water is allowed.</textarea
+          >
+        </div>
+        <button onclick="ingestSop()">Ingest SOP Chunks (Admin)</button>
+        <div id="sopOutput" class="output-box" style="margin-top: 10px">
+          SOP ingestion output will appear here.
+        </div>
+      </section>
+    </main>
+
+    <script>
+      let jwtToken = "";
+      let chatHistory = [];
+
+      function apiBase() {
+        return document.getElementById("baseUrl").value.replace(/\/+$/, "");
+      }
+
+      function authHeaders() {
+        const h = { "Content-Type": "application/json" };
+        if (jwtToken) h["Authorization"] = `Bearer ${jwtToken}`;
+        return h;
+      }
+
+      async function loginUser() {
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+        const res = await fetch(`${apiBase()}/api/v1/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (res.ok && data.access_token) {
+          jwtToken = data.access_token;
+          document.getElementById("authStatus").textContent = "Authenticated";
+        } else {
+          document.getElementById("authStatus").textContent = "Login failed";
+        }
+        document.getElementById("authOutput").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      async function checkMe() {
+        const res = await fetch(`${apiBase()}/api/v1/auth/me`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        document.getElementById("authOutput").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      async function loadServices() {
+        const q = document.getElementById("serviceSearch").value.trim();
+        const url = q
+          ? `${apiBase()}/api/v1/services?search=${encodeURIComponent(q)}`
+          : `${apiBase()}/api/v1/services`;
+        const res = await fetch(url);
+        const data = await res.json();
+        document.getElementById("servicesOutput").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      async function createService() {
+        const body = {
+          code: document.getElementById("svcCode").value.trim(),
+          department: document.getElementById("svcDept").value.trim(),
+          name: document.getElementById("svcName").value.trim(),
+          price: parseFloat(document.getElementById("svcPrice").value),
+          description: document.getElementById("svcDesc").value.trim(),
+          turnaround_hours: 12,
+        };
+        const res = await fetch(`${apiBase()}/api/v1/services`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        document.getElementById("servicesOutput").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      function appendMsg(role, text, metaText = "") {
+        const log = document.getElementById("chatLog");
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        div.textContent = text;
+        if (metaText) {
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = metaText;
+          div.appendChild(meta);
+        }
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function sendChat() {
+        const input = document.getElementById("chatInput");
+        const message = input.value.trim();
+        if (!message) return;
+
+        appendMsg("user", message);
+        input.value = "";
+
+        const res = await fetch(`${apiBase()}/api/v1/agent/chat`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ message, history: chatHistory }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          chatHistory.push({ role: "user", content: message });
+          chatHistory.push({ role: "assistant", content: data.reply });
+          const toolsLabel =
+            (data.tools_used || []).map((t) => t.tool_name).join(", ") ||
+            "none";
+          appendMsg(
+            "assistant",
+            data.reply,
+            `RAG used: ${data.rag_used} | Tools: ${toolsLabel}`,
+          );
+        } else {
+          appendMsg(
+            "assistant",
+            `Error: ${data.detail || JSON.stringify(data)}`,
+          );
+        }
+      }
+
+      function clearChat() {
+        chatHistory = [];
+        document.getElementById("chatLog").innerHTML =
+          '<div class="msg assistant">Conversation history cleared.</div>';
+      }
+
+      async function ingestSop() {
+        const body = {
+          document_title: document.getElementById("sopTitle").value.trim(),
+          content: document.getElementById("sopContent").value.trim(),
+        };
+        const res = await fetch(`${apiBase()}/api/v1/knowledge/ingest`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        document.getElementById("sopOutput").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+    </script>
+  </body>
+</html>
