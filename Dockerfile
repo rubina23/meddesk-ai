@@ -21,7 +21,9 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["sh", "-c", "alembic upgrade head || alembic stamp head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+
+# CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
 
 # CMD ["sh", "-c", "alembic upgrade head && python -c \"import asyncio; from app.database import engine, Base; import app.models_registry; from sqlalchemy import text; async def init(): async with engine.begin() as conn: await conn.execute(text('CREATE EXTENSION IF NOT EXISTS vector')); await conn.run_sync(Base.metadata.create_all); asyncio.run(init())\" && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
 

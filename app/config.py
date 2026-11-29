@@ -22,9 +22,15 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "llama-3.3-70b-versatile"
     LLM_BASE_URL: str = ""
 
-    EMBEDDING_BASE_URL: str = "http://localhost:8080"
-    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    EMBEDDING_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    EMBEDDING_API_KEY: str = ""
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIM: int = 384
+
+    # EMBEDDING_BASE_URL: str = "http://localhost:8080"
+    # EMBEDDING_API_KEY : str = "" #gemii key
+    # EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    # EMBEDDING_DIM: int = 384
 
     @field_validator("SECRET_KEY")
     @classmethod
