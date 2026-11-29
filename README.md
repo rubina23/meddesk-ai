@@ -7,7 +7,7 @@
 ## Submission Links
 
 - **Live Backend & Swagger UI:** [https://meddesk-ai.onrender.com/docs](https://meddesk-ai.onrender.com/docs)
-- **GitHub Repository:** `<ADD_YOUR_GITHUB_REPO_URL_HERE>`
+- **GitHub Repository:** https://github.com/rubina23/meddesk-ai
 - **Demo Video (Google Drive):** `<ADD_YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE>` _(Ensure sharing is set to "Anyone with the link can view")_
 - **Frontend UI:** Open `index.html` locally or via GitHub Pages (connects directly to the live Render API).
 
@@ -139,9 +139,21 @@ EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIM=384
 ```
 
+### Exposed MCP Capabilities
+
+The MCP server (`app/mcp_server/server.py`) connects directly to the PostgreSQL database via `SessionLocal` and domain services, supporting both **Streamable HTTP (`/mcp`)** and **`stdio`** transports:
+
+- **MCP Tools (2):**
+  - `list_services_tool(search, department)` — Queries the `ServiceCatalogService` to search available medical services/tests by keyword or department, returning `id`, `code`, `name`, `department`, `price`, and `turnaround_hours`.
+  - `get_appointments_tool(patient_name, status)` — Queries the `AppointmentService` to retrieve patient appointments filtered by `patient_name` or `status` (`scheduled`, `completed`, `cancelled`).
+- **MCP Resource (1):**
+  - `meddesk://sop/overview` (`sop_overview_resource`) — Exposes a read-only overview of ingested clinic SOP documents and stored chunks from PostgreSQL (`KnowledgeRepository`).
+- **MCP Prompt (1):**
+  - `clinic_triage_prompt(patient_complaint, department)` — Generates a structured front-desk and triage checklist prompt guiding staff through urgent red-flag checks, service pricing/turnaround verification, and SOP-grounded next steps.
+
 ### 3. Run with Docker Compose (Recommended)
 
-Start the FastAPI backend and PostgreSQL (`pgvector`) database:
+Start the FastAPI backend, local embeddings server, and PostgreSQL (`pgvector`) database (Alembic migrations run automatically on backend startup):
 
 ```bash
 docker compose up --build -d
@@ -151,7 +163,8 @@ docker compose up --build -d
 
 ```bash
 docker compose exec api uv run alembic upgrade head
-docker compose exec api uv run python -m app.scripts.seed
+# docker compose exec api uv run python -m app.scripts.seed
+docker compose exec backend uv run python -m app.scripts.seed
 ```
 
 The API will be available at `http://localhost:8000/docs` and the MCP endpoint at `http://localhost:8000/mcp`.
