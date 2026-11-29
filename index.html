@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedDesk AI — Clinic Front-Desk & RAG Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .chat-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+      .chat-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm"
+          >
+            M+
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-slate-900 leading-tight">
+              MedDesk AI
+            </h1>
+            <p class="text-xs text-slate-500">
+              Smart Diagnostic & Clinic Assistant
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span
+            id="healthBadge"
+            class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600"
+          >
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span> Checking
+            API...
+          </span>
+          <div id="userStatusArea" class="flex items-center gap-2">
+            <button
+              onclick="openAuthModal()"
+              class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm"
+            >
+              Login / Register
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6"
+    >
+      <!-- Left Column: AI Agent Chat (7 cols) -->
+      <section
+        class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[78vh]"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"
+        >
+          <div>
+            <h2 class="font-semibold text-slate-900 flex items-center gap-2">
+              AI Front-Desk Assistant
+              <span
+                class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200"
+                >RAG + Tools</span
+              >
+            </h2>
+            <p class="text-xs text-slate-500">
+              Ask about fasting rules, test prep SOPs, services, fees, or
+              appointments
+            </p>
+          </div>
+          <button
+            onclick="clearChat()"
+            class="text-xs text-slate-500 hover:text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition"
+          >
+            Clear Chat
+          </button>
+        </div>
+
+        <!-- Messages Box -->
+        <div
+          id="chatMessages"
+          class="flex-1 overflow-y-auto p-5 space-y-4 chat-scroll bg-slate-50/50"
+        >
+          <div class="flex items-start gap-3">
+            <div
+              class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0"
+            >
+              AI
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%]"
+            >
+              Hello! I am <strong>MedDesk AI</strong>. I can help patients and
+              reception staff with diagnostic test preparation SOPs, available
+              medical services, consultation fees, and appointment details. How
+              can I assist you today?
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Sample Prompts -->
+        <div
+          class="px-5 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-slate-100 bg-white"
+        >
+          <button
+            onclick="
+              usePrompt(
+                'How many hours of fasting are required for a lipid profile test, and can the patient drink tea?',
+              )
+            "
+            class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 px-2.5 py-1 rounded-full transition"
+          >
+            Lipid profile fasting rule?
+          </button>
+          <button
+            onclick="
+              usePrompt(
+                'What medical services are currently available and what are their prices?',
+              )
+            "
+            class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 px-2.5 py-1 rounded-full transition"
+          >
+            List services & fees
+          </button>
+          <button
+            onclick="usePrompt('Show me the upcoming scheduled appointments.')"
+            class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 px-2.5 py-1 rounded-full transition"
+          >
+            Check appointments
+          </button>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form
+          id="chatForm"
+          onsubmit="sendChat(event)"
+          class="p-4 bg-white rounded-b-2xl flex items-center gap-2"
+        >
+          <input
+            id="chatInput"
+            type="text"
+            required
+            placeholder="Type your clinical or front-desk query..."
+            class="flex-1 text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+          />
+          <button
+            id="sendBtn"
+            type="submit"
+            class="bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition shadow-sm"
+          >
+            Send
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Management Tabs (5 cols) -->
+      <section
+        class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[78vh]"
+      >
+        <!-- Tabs Header -->
+        <div
+          class="grid grid-cols-3 border-b border-slate-200 text-xs font-semibold text-center"
+        >
+          <button
+            id="tabBtn-services"
+            onclick="switchTab('services')"
+            class="py-3.5 border-b-2 border-teal-600 text-teal-700 bg-teal-50/40 rounded-tl-2xl transition"
+          >
+            Services
+          </button>
+          <button
+            id="tabBtn-appointments"
+            onclick="switchTab('appointments')"
+            class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition"
+          >
+            Appointments
+          </button>
+          <button
+            id="tabBtn-knowledge"
+            onclick="switchTab('knowledge')"
+            class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 rounded-tr-2xl transition"
+          >
+            SOP Knowledge
+          </button>
+        </div>
+
+        <!-- Tab 1: Medical Services -->
+        <div
+          id="tab-services"
+          class="flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
+        >
+          <form
+            onsubmit="createService(event)"
+            class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+          >
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              Add Medical Service (Admin)
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input
+                id="srvCode"
+                type="text"
+                minlength="2"
+                maxlength="30"
+                required
+                placeholder="Code (e.g. CARD-01)"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+              />
+              <input
+                id="srvDept"
+                type="text"
+                minlength="2"
+                maxlength="80"
+                required
+                placeholder="Department (e.g. Cardiology)"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+              />
+            </div>
+            <input
+              id="srvName"
+              type="text"
+              minlength="2"
+              maxlength="150"
+              required
+              placeholder="Service Name (e.g. Lipid Profile Panel)"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <input
+              id="srvDesc"
+              type="text"
+              minlength="5"
+              required
+              placeholder="Description (min 5 chars)"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <div class="grid grid-cols-2 gap-2">
+              <input
+                id="srvPrice"
+                type="number"
+                min="1"
+                step="0.01"
+                required
+                placeholder="Price / Fee (BDT)"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+              />
+              <input
+                id="srvTurnaround"
+                type="number"
+                min="1"
+                max="240"
+                value="24"
+                required
+                placeholder="Report Turnaround (hrs)"
+                class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-lg transition"
+            >
+              + Create Service
+            </button>
+          </form>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3
+                class="text-xs font-bold uppercase tracking-wider text-slate-500"
+              >
+                Available Services
+              </h3>
+              <button
+                onclick="loadServices()"
+                class="text-xs text-teal-600 hover:underline"
+              >
+                Refresh
+              </button>
+            </div>
+            <div id="servicesList" class="space-y-2.5 text-sm">
+              <p class="text-xs text-slate-400">
+                Login to load medical services...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Appointments -->
+        <div
+          id="tab-appointments"
+          class="hidden flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
+        >
+          <form
+            onsubmit="createAppointment(event)"
+            class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+          >
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              Book New Appointment
+            </h3>
+            <select
+              id="aptServiceId"
+              required
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            >
+              <option value="">Select Medical Service...</option>
+            </select>
+            <input
+              id="aptPatientName"
+              type="text"
+              minlength="2"
+              maxlength="120"
+              required
+              placeholder="Patient Full Name"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <input
+              id="aptPhone"
+              type="text"
+              minlength="6"
+              maxlength="30"
+              required
+              placeholder="Patient Phone (e.g. 01711000000)"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <input
+              id="aptScheduledFor"
+              type="datetime-local"
+              required
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <input
+              id="aptNotes"
+              type="text"
+              maxlength="500"
+              placeholder="Clinical Notes (optional)"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <button
+              type="submit"
+              class="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-2.5 rounded-lg transition"
+            >
+              Confirm Appointment
+            </button>
+          </form>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3
+                class="text-xs font-bold uppercase tracking-wider text-slate-500"
+              >
+                Scheduled Appointments
+              </h3>
+              <button
+                onclick="loadAppointments()"
+                class="text-xs text-teal-600 hover:underline"
+              >
+                Refresh
+              </button>
+            </div>
+            <div id="appointmentsList" class="space-y-2.5 text-sm">
+              <p class="text-xs text-slate-400">
+                Login to load appointments...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: SOP Knowledge (RAG) -->
+        <div
+          id="tab-knowledge"
+          class="hidden flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
+        >
+          <form
+            onsubmit="ingestSop(event)"
+            class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+          >
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              Ingest Clinic SOP Document
+            </h3>
+            <input
+              id="sopTitle"
+              type="text"
+              required
+              placeholder="Document Title (e.g. Ultrasound Prep SOP)"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            />
+            <textarea
+              id="sopContent"
+              rows="4"
+              required
+              placeholder="Paste SOP guidelines, fasting rules, preparation steps..."
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"
+            ></textarea>
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-lg transition"
+            >
+              Embed & Store in Vector DB
+            </button>
+          </form>
+
+          <div class="space-y-2">
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-500"
+            >
+              Test Semantic Search
+            </h3>
+            <div class="flex gap-2">
+              <input
+                id="sopSearchQuery"
+                type="text"
+                placeholder="Search SOP chunks..."
+                class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2"
+              />
+              <button
+                onclick="searchSop()"
+                class="bg-slate-800 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-700"
+              >
+                Search
+              </button>
+            </div>
+            <div id="sopSearchResults" class="space-y-2 pt-2"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg"
+    ></div>
+
+    <!-- Auth Modal -->
+    <div
+      id="authModal"
+      class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-40 p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="authTitle" class="text-lg font-bold text-slate-900">
+            Sign In to MedDesk AI
+          </h2>
+          <button
+            onclick="closeAuthModal()"
+            class="text-slate-400 hover:text-slate-600 text-lg"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuth(event)" class="space-y-3">
+          <div id="registerFields" class="hidden space-y-3">
+            <input
+              id="authName"
+              type="text"
+              placeholder="Full Name"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5"
+            />
+            <select
+              id="authRole"
+              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5 bg-white"
+            >
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <input
+            id="authEmail"
+            type="email"
+            required
+            placeholder="Email Address"
+            class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5"
+          />
+          <input
+            id="authPassword"
+            type="password"
+            required
+            placeholder="Password"
+            class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5"
+          />
+          <button
+            type="submit"
+            id="authSubmitBtn"
+            class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-lg transition"
+          >
+            Login
+          </button>
+        </form>
+
+        <p class="text-xs text-center text-slate-500 mt-4">
+          <span id="authSwitchText">Don't have an account?</span>
+          <button
+            type="button"
+            onclick="toggleAuthMode()"
+            id="authSwitchBtn"
+            class="text-teal-600 font-semibold hover:underline ml-1"
+          >
+            Register
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "https://meddesk-ai.onrender.com";
+      let token = localStorage.getItem("meddesk_token") || "";
+      let isRegisterMode = false;
+      let chatHistory = [];
+
+      function showToast(msg, isError = false) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = `fixed bottom-5 right-5 z-50 text-xs font-medium px-4 py-3 rounded-xl shadow-lg ${isError ? "bg-rose-600 text-white" : "bg-slate-900 text-white"}`;
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 3500);
+      }
+
+      function extractError(data, fallback) {
+        if (!data) return fallback;
+        if (typeof data.detail === "string") return data.detail;
+        if (Array.isArray(data.detail) && data.detail.length) {
+          return data.detail
+            .map((e) => `${e.loc?.slice(-1)[0] || "field"}: ${e.msg}`)
+            .join(", ");
+        }
+        return data.message || fallback;
+      }
+
+      function authHeaders() {
+        return {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        };
+      }
+
+      async function checkHealth() {
+        const badge = document.getElementById("healthBadge");
+        try {
+          const res = await fetch(`${API_BASE}/health`);
+          if (res.ok) {
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> API Online`;
+            badge.className =
+              "hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          }
+        } catch {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> API Offline`;
+        }
+      }
+
+      function openAuthModal() {
+        const m = document.getElementById("authModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+
+      function closeAuthModal() {
+        const m = document.getElementById("authModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+
+      function toggleAuthMode() {
+        isRegisterMode = !isRegisterMode;
+        document
+          .getElementById("registerFields")
+          .classList.toggle("hidden", !isRegisterMode);
+        document.getElementById("authTitle").textContent = isRegisterMode
+          ? "Create MedDesk Account"
+          : "Sign In to MedDesk AI";
+        document.getElementById("authSubmitBtn").textContent = isRegisterMode
+          ? "Register"
+          : "Login";
+        document.getElementById("authSwitchText").textContent = isRegisterMode
+          ? "Already registered?"
+          : "Don't have an account?";
+        document.getElementById("authSwitchBtn").textContent = isRegisterMode
+          ? "Login"
+          : "Register";
+      }
+
+      async function handleAuth(e) {
+        e.preventDefault();
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+
+        try {
+          if (isRegisterMode) {
+            const full_name =
+              document.getElementById("authName").value.trim() || "Clinic User";
+            const role = document.getElementById("authRole").value;
+            const regRes = await fetch(`${API_BASE}/api/v1/auth/register`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, password, full_name, role }),
+            });
+            const regData = await regRes.json();
+            if (!regRes.ok)
+              throw new Error(extractError(regData, "Registration failed"));
+            showToast("Registered! Logging you in...");
+          }
+
+          const loginRes = await fetch(`${API_BASE}/api/v1/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const loginData = await loginRes.json();
+          if (!loginRes.ok)
+            throw new Error(extractError(loginData, "Invalid credentials"));
+
+          token = loginData.access_token;
+          localStorage.setItem("meddesk_token", token);
+          closeAuthModal();
+          showToast("Authenticated successfully!");
+          await loadCurrentUser();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      async function loadCurrentUser() {
+        if (!token) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/auth/me`, {
+            headers: authHeaders(),
+          });
+          if (!res.ok) {
+            logout();
+            return;
+          }
+          const user = await res.json();
+          document.getElementById("userStatusArea").innerHTML = `
+          <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
+            ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
+          </span>
+          <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
+        `;
+          loadServices();
+          loadAppointments();
+        } catch {
+          logout();
+        }
+      }
+
+      function logout() {
+        token = "";
+        localStorage.removeItem("meddesk_token");
+        document.getElementById("userStatusArea").innerHTML = `
+        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          Login / Register
+        </button>
+      `;
+      }
+
+      function switchTab(tab) {
+        ["services", "appointments", "knowledge"].forEach((t) => {
+          document
+            .getElementById(`tab-${t}`)
+            .classList.toggle("hidden", t !== tab);
+          const btn = document.getElementById(`tabBtn-${t}`);
+          if (t === tab) {
+            btn.className =
+              "py-3.5 border-b-2 border-teal-600 text-teal-700 bg-teal-50/40 transition";
+          } else {
+            btn.className =
+              "py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+          }
+        });
+      }
+
+      function usePrompt(text) {
+        document.getElementById("chatInput").value = text;
+        document.getElementById("chatInput").focus();
+      }
+
+      function clearChat() {
+        chatHistory = [];
+        document.getElementById("chatMessages").innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%]">
+            Conversation cleared. How can I help you with clinic SOPs, services, or appointments?
+          </div>
+        </div>
+      `;
+      }
+
+      function appendMessage(role, text, meta = null) {
+        const box = document.getElementById("chatMessages");
+        const isUser = role === "user";
+        const badges = meta
+          ? `
+        <div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-100">
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.rag_used ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-500"}">
+            RAG: ${meta.rag_used ? "Used" : "Off"}
+          </span>
+          ${(meta.tools_used || []).map((t) => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Tool: ${escapeHtml(t.tool_name || t)}</span>`).join("")}
+        </div>
+      `
+          : "";
+
+        const html = isUser
+          ? `
+        <div class="flex items-start justify-end gap-3">
+          <div class="bg-teal-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-[85%]">
+            ${escapeHtml(text)}
+          </div>
+        </div>
+      `
+          : `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%] whitespace-pre-line">
+            ${escapeHtml(text)}
+            ${badges}
+          </div>
+        </div>
+      `;
+        box.insertAdjacentHTML("beforeend", html);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+      }
+
+      async function sendChat(e) {
+        e.preventDefault();
+        if (!token) {
+          openAuthModal();
+          showToast("Please login first to chat with MedDesk AI.", true);
+          return;
+        }
+        const input = document.getElementById("chatInput");
+        const btn = document.getElementById("sendBtn");
+        const message = input.value.trim();
+        if (!message) return;
+
+        appendMessage("user", message);
+        input.value = "";
+        btn.disabled = true;
+        btn.textContent = "Thinking...";
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/agent/chat`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ message, history: chatHistory }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Agent error"));
+
+          appendMessage("assistant", data.reply, {
+            rag_used: data.rag_used,
+            tools_used: data.tools_used,
+          });
+          chatHistory.push({ role: "user", content: message });
+          chatHistory.push({ role: "assistant", content: data.reply });
+        } catch (err) {
+          appendMessage("assistant", `Error: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Send";
+        }
+      }
+
+      async function loadServices() {
+        const container = document.getElementById("servicesList");
+        const select = document.getElementById("aptServiceId");
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/services`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map(
+              (s) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                <span class="text-xs text-slate-400">#${s.id}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+            </div>
+            <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
+          </div>
+        `,
+            )
+            .join("");
+
+          select.innerHTML =
+            `<option value="">Select Medical Service...</option>` +
+            items
+              .map(
+                (s) =>
+                  `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
+              )
+              .join("");
+        } catch (err) {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
+        }
+      }
+
+      async function createService(e) {
+        e.preventDefault();
+        if (!token) return openAuthModal();
+        const payload = {
+          code: document.getElementById("srvCode").value.trim(),
+          name: document.getElementById("srvName").value.trim(),
+          department: document.getElementById("srvDept").value.trim(),
+          description: document.getElementById("srvDesc").value.trim(),
+          price: Number(document.getElementById("srvPrice").value),
+          turnaround_hours: Number(
+            document.getElementById("srvTurnaround").value,
+          ),
+        };
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/services`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok)
+            throw new Error(
+              extractError(data, "Failed to create service (Admin required)"),
+            );
+          showToast(`Service "${data.name}" created!`);
+          e.target.reset();
+          loadServices();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      async function deleteService(id) {
+        if (!confirm("Delete this service?")) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/services/${id}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(extractError(data, "Delete failed"));
+          }
+          showToast("Service deleted");
+          loadServices();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      async function loadAppointments() {
+        const container = document.getElementById("appointmentsList");
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map(
+              (a) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
+            </div>
+            <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+            <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+            ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+          </div>
+        `,
+            )
+            .join("");
+        } catch {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
+        }
+      }
+
+      async function createAppointment(e) {
+        e.preventDefault();
+        if (!token) return openAuthModal();
+        const rawDate = document.getElementById("aptScheduledFor").value;
+        const payload = {
+          patient_name: document.getElementById("aptPatientName").value.trim(),
+          phone: document.getElementById("aptPhone").value.trim(),
+          service_id: Number(document.getElementById("aptServiceId").value),
+          scheduled_for: new Date(rawDate).toISOString(),
+          status: "scheduled",
+          notes: document.getElementById("aptNotes").value.trim() || null,
+        };
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Booking failed"));
+          showToast(`Appointment #${data.id} booked!`);
+          e.target.reset();
+          loadAppointments();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      async function ingestSop(e) {
+        e.preventDefault();
+        if (!token) return openAuthModal();
+        const payload = {
+          document_title: document.getElementById("sopTitle").value.trim(),
+          content: document.getElementById("sopContent").value.trim(),
+        };
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/knowledge/ingest`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Ingest failed"));
+          showToast(
+            `Ingested "${data.document_title}" (${data.chunks_stored} chunks)!`,
+          );
+          e.target.reset();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      async function searchSop() {
+        const q = document.getElementById("sopSearchQuery").value.trim();
+        if (!q) return;
+        const box = document.getElementById("sopSearchResults");
+        box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+            {
+              headers: authHeaders(),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Search failed"));
+          const items = Array.isArray(data) ? data : data.results || [];
+          if (!items.length) {
+            box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
+            return;
+          }
+          box.innerHTML = items
+            .map(
+              (item) => `
+          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")}</span>
+              <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+            </div>
+            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+        }
+      }
+
+      checkHealth();
+      loadCurrentUser();
+    </script>
+  </body>
+</html>
