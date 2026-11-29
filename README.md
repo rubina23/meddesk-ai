@@ -163,7 +163,6 @@ docker compose up --build -d
 
 ```bash
 docker compose exec api uv run alembic upgrade head
-# docker compose exec api uv run python -m app.scripts.seed
 docker compose exec backend uv run python -m app.scripts.seed
 ```
 
