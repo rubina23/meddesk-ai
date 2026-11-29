@@ -43,12 +43,17 @@ class EmbeddingClient:
                 message=f"Unable to reach embedding service at {self.base_url}/embeddings ({type(exc).__name__}: {exc})",
             ) from exc
 
+        # if response.status_code >= 400:
+        #     raise AppException(
+        #         status_code=502,
+        #         message=f"Embedding service rejected the request ({response.status_code}): {response.text}",
+        #     )
         if response.status_code >= 400:
             raise AppException(
                 status_code=502,
-                message=f"Embedding service rejected the request ({response.status_code}): {response.text}",
+                message=f"Embedding service rejected the request ({response.status_code}) for model='{self.model}' at '{self.base_url}/embeddings': {response.text}",
             )
-
+        
         data = response.json().get("data") or []
         if len(data) != len(texts):
             raise AppException(
