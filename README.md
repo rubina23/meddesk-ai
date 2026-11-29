@@ -6,6 +6,7 @@
 
 ## Submission Links
 
+- **Live Frontend Web UI:** https://rubina23.github.io/meddesk-ai/
 - **Live Backend & Swagger UI:** [https://meddesk-ai.onrender.com/docs](https://meddesk-ai.onrender.com/docs)
 - **GitHub Repository:** https://github.com/rubina23/meddesk-ai
 - **Demo Video (Google Drive):** `<ADD_YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE>` _(Ensure sharing is set to "Anyone with the link can view")_
