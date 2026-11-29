@@ -31,12 +31,18 @@ class EmbeddingClient:
                     json=payload,
                     headers=headers,
                 )
+        # except httpx.RequestError as exc:
+        #     raise AppException(
+        #         status_code=502,
+        #         message="Unable to reach the embedding service.",
+        #     ) from exc
+
         except httpx.RequestError as exc:
             raise AppException(
                 status_code=502,
-                message="Unable to reach the embedding service.",
+                message=f"Unable to reach embedding service at {self.base_url}/embeddings ({type(exc).__name__}: {exc})",
             ) from exc
-
+        
         if response.status_code >= 400:
             raise AppException(
                 status_code=502,
