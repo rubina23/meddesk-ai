@@ -210,7 +210,7 @@
           id="tab-services"
           class="flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
         >
-        <!--
+          <!--
          <form
             onsubmit="createService(event)"
             class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
@@ -401,7 +401,7 @@
           id="tab-knowledge"
           class="hidden flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
         >
-<!--
+          <!--
           <form
             onsubmit="ingestSop(event)"
             class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
@@ -545,7 +545,6 @@
     </div>
 
     <script>
-
       const API_BASE = "https://meddesk-ai.onrender.com";
       let token = localStorage.getItem("meddesk_token") || "";
       let currentUserRole = "";
@@ -559,8 +558,12 @@
 
       function updateAdminUI() {
         const isAdmin = currentUserRole === "admin";
-        document.getElementById("adminCreateServiceForm").classList.toggle("hidden", !isAdmin);
-        document.getElementById("adminIngestSopForm").classList.toggle("hidden", !isAdmin);
+        document
+          .getElementById("adminCreateServiceForm")
+          .classList.toggle("hidden", !isAdmin);
+        document
+          .getElementById("adminIngestSopForm")
+          .classList.toggle("hidden", !isAdmin);
       }
 
       function showToast(msg, isError = false) {
@@ -673,31 +676,30 @@
           showToast(err.message, true);
         }
       }
-/*
-      async function loadCurrentUser() {
-        if (!token) return;
-        try {
-          const res = await fetch(`${API_BASE}/api/v1/auth/me`, {
-            headers: authHeaders(),
-          });
-          if (!res.ok) {
-            logout();
-            return;
-          }
-          const user = await res.json();
-          document.getElementById("userStatusArea").innerHTML = `
-          <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
-            ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
-          </span>
-          <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
-        `;
-          loadServices();
-          loadAppointments();
-        } catch {
-          logout();
-        }
-      }*/
-
+      /*
+            async function loadCurrentUser() {
+              if (!token) return;
+              try {
+                const res = await fetch(`${API_BASE}/api/v1/auth/me`, {
+                  headers: authHeaders(),
+                });
+                if (!res.ok) {
+                  logout();
+                  return;
+                }
+                const user = await res.json();
+                document.getElementById("userStatusArea").innerHTML = `
+                <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
+                  ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
+                </span>
+                <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
+              `;
+                loadServices();
+                loadAppointments();
+              } catch {
+                logout();
+              }
+            }*/
 
       async function loadCurrentUser() {
         if (!token) {
@@ -717,11 +719,11 @@
           currentUserRole = user.role || "";
           updateAdminUI();
           document.getElementById("userStatusArea").innerHTML = `
-          <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
-            ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
-          </span>
-          <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
-        `;
+                <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
+                  ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
+                </span>
+                <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
+              `;
           loadServices();
           loadAppointments();
         } catch {
@@ -735,39 +737,38 @@
         localStorage.removeItem("meddesk_token");
         updateAdminUI();
         document.getElementById("userStatusArea").innerHTML = `
-        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
-          Login / Register
-        </button>
-      `;
+              <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+                Login / Register
+              </button>
+            `;
         document.getElementById("sopSearchResults").innerHTML = "";
         loadServices();
         loadAppointments();
       }
 
+      /*
+            function logout() {
+              token = "";
+              localStorage.removeItem("meddesk_token");
+              document.getElementById("userStatusArea").innerHTML = `
+              <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+                Login / Register
+              </button>
+            `;
+            }
 
-/*
-      function logout() {
-        token = "";
-        localStorage.removeItem("meddesk_token");
-        document.getElementById("userStatusArea").innerHTML = `
-        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
-          Login / Register
-        </button>
-      `;
-      }
-
-      function logout() {
-        token = "";
-        localStorage.removeItem("meddesk_token");
-        document.getElementById("userStatusArea").innerHTML = `
-        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
-          Login / Register
-        </button>
-      `;
-        loadServices();
-        loadAppointments();
-      }
-*/
+            function logout() {
+              token = "";
+              localStorage.removeItem("meddesk_token");
+              document.getElementById("userStatusArea").innerHTML = `
+              <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+                Login / Register
+              </button>
+            `;
+              loadServices();
+              loadAppointments();
+            }
+      */
       function switchTab(tab) {
         ["services", "appointments", "knowledge"].forEach((t) => {
           document
@@ -792,46 +793,118 @@
       function clearChat() {
         chatHistory = [];
         document.getElementById("chatMessages").innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%]">
-            Conversation cleared. How can I help you with clinic SOPs, services, or appointments?
-          </div>
-        </div>
-      `;
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%]">
+                  Conversation cleared. How can I help you with clinic SOPs, services, or appointments?
+                </div>
+              </div>
+            `;
+      }
+      /*
+            function appendMessage(role, text, meta = null) {
+              const box = document.getElementById("chatMessages");
+              const isUser = role === "user";
+              const badges = meta
+                ? `
+              <div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-100">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.rag_used ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-500"}">
+                  RAG: ${meta.rag_used ? "Used" : "Off"}
+                </span>
+                ${(meta.tools_used || []).map((t) => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Tool: ${escapeHtml(t.tool_name || t)}</span>`).join("")}
+              </div>
+            `
+                : "";
+
+              const html = isUser
+                ? `
+              <div class="flex items-start justify-end gap-3">
+                <div class="bg-teal-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-[85%]">
+                  ${escapeHtml(text)}
+                </div>
+              </div>
+            `
+                : `
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%] whitespace-pre-line">
+                  ${escapeHtml(text)}
+                  ${badges}
+                </div>
+              </div>
+            `;
+              box.insertAdjacentHTML("beforeend", html);
+              box.scrollTop = box.scrollHeight;
+            }*/
+
+      function formatChatText(text) {
+        const lines = text.split("\n");
+        let html = "";
+        let tableRows = [];
+
+        const flushTable = () => {
+          if (!tableRows.length) return;
+          const validRows = tableRows.filter(
+            (r) => !/^\|[\s\-:|]+\|$/.test(r.trim()),
+          );
+          if (validRows.length) {
+            html += `<div class="overflow-x-auto my-2"><table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">`;
+            validRows.forEach((row, idx) => {
+              const cells = row
+                .trim()
+                .replace(/^\||\|$/g, "")
+                .split("|")
+                .map((c) => c.trim());
+              const tag = idx === 0 ? "th" : "td";
+              const cellClass =
+                idx === 0
+                  ? "bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 text-left border-b border-slate-200"
+                  : "px-2.5 py-1.5 border-b border-slate-100 text-slate-600";
+              html += `<tr>${cells.map((c) => `<${tag} class="${cellClass}">${escapeHtml(c)}</${tag}>`).join("")}</tr>`;
+            });
+            html += `</table></div>`;
+          }
+          tableRows = [];
+        };
+
+        for (const line of lines) {
+          if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+            tableRows.push(line);
+          } else {
+            flushTable();
+            html += line.trim()
+              ? `<p class="mb-1.5 last:mb-0">${escapeHtml(line)}</p>`
+              : "";
+          }
+        }
+        flushTable();
+        return html;
       }
 
       function appendMessage(role, text, meta = null) {
         const box = document.getElementById("chatMessages");
         const isUser = role === "user";
         const badges = meta
-          ? `
-        <div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-100">
-          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.rag_used ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-500"}">
-            RAG: ${meta.rag_used ? "Used" : "Off"}
-          </span>
-          ${(meta.tools_used || []).map((t) => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Tool: ${escapeHtml(t.tool_name || t)}</span>`).join("")}
-        </div>
-      `
+          ? `<div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100"><span class="inline-flex items-center text-[10px] font-semibold px-2.5 py-0.5 rounded-full leading-none ${meta.rag_used ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-500"}">RAG: ${meta.rag_used ? "Used" : "Off"}</span>${(meta.tools_used || []).map((t) => `<span class="inline-flex items-center text-[10px] font-semibold px-2.5 py-0.5 rounded-full leading-none bg-amber-50 text-amber-700 border border-amber-200">Tool: ${escapeHtml(t.tool_name || t)}</span>`).join("")}</div>`
           : "";
 
         const html = isUser
           ? `
-        <div class="flex items-start justify-end gap-3">
-          <div class="bg-teal-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-[85%]">
-            ${escapeHtml(text)}
-          </div>
-        </div>
-      `
+              <div class="flex items-start justify-end gap-3">
+                <div class="bg-teal-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-[85%] whitespace-pre-line">
+                  ${escapeHtml(text)}
+                </div>
+              </div>
+            `
           : `
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%] whitespace-pre-line">
-            ${escapeHtml(text)}
-            ${badges}
-          </div>
-        </div>
-      `;
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-[85%] overflow-hidden">
+                  ${formatChatText(text)}
+                  ${badges}
+                </div>
+              </div>
+            `;
         box.insertAdjacentHTML("beforeend", html);
         box.scrollTop = box.scrollHeight;
       }
@@ -889,53 +962,104 @@
           btn.textContent = "Send";
         }
       }
-/*
-      async function loadServices() {
-        const container = document.getElementById("servicesList");
-        const select = document.getElementById("aptServiceId");
-        try {
-          const res = await fetch(`${API_BASE}/api/v1/services`, {
-            headers: authHeaders(),
-          });
-          const data = await res.json();
-          const items = Array.isArray(data) ? data : data.items || [];
-          if (!items.length) {
-            container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
-            return;
-          }
-          container.innerHTML = items
-            .map(
-              (s) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
-                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
-                <span class="text-xs text-slate-400">#${s.id}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
-              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
-              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
-            </div>
-            <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
-          </div>
-        `,
-            )
-            .join("");
+      /*
+            async function loadServices() {
+              const container = document.getElementById("servicesList");
+              const select = document.getElementById("aptServiceId");
+              try {
+                const res = await fetch(`${API_BASE}/api/v1/services`, {
+                  headers: authHeaders(),
+                });
+                const data = await res.json();
+                const items = Array.isArray(data) ? data : data.items || [];
+                if (!items.length) {
+                  container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
+                  return;
+                }
+                container.innerHTML = items
+                  .map(
+                    (s) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                      <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                      <span class="text-xs text-slate-400">#${s.id}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+                    <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+                    <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+                  </div>
+                  <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
+                </div>
+              `,
+                  )
+                  .join("");
 
-          select.innerHTML =
-            `<option value="">Select Medical Service...</option>` +
-            items
-              .map(
-                (s) =>
-                  `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
-              )
-              .join("");
-        } catch (err) {
-          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
-        }
-      }*/
-/*
+                select.innerHTML =
+                  `<option value="">Select Medical Service...</option>` +
+                  items
+                    .map(
+                      (s) =>
+                        `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
+                    )
+                    .join("");
+              } catch (err) {
+                container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
+              }
+            }*/
+      /*
+            async function loadServices() {
+              const container = document.getElementById("servicesList");
+              const select = document.getElementById("aptServiceId");
+              if (!token) {
+                container.innerHTML = `<p class="text-xs text-slate-400">Login to load medical services...</p>`;
+                select.innerHTML = `<option value="">Select Medical Service...</option>`;
+                return;
+              }
+              try {
+                const res = await fetch(`${API_BASE}/api/v1/services`, {
+                  headers: authHeaders(),
+                });
+                const data = await res.json();
+                const items = Array.isArray(data) ? data : data.items || [];
+                if (!items.length) {
+                  container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
+                  return;
+                }
+                container.innerHTML = items
+                  .map(
+                    (s) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                      <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                      <span class="text-xs text-slate-400">#${s.id}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+                    <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+                    <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+                  </div>
+                  <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
+                </div>
+              `,
+                  )
+                  .join("");
+
+                select.innerHTML =
+                  `<option value="">Select Medical Service...</option>` +
+                  items
+                    .map(
+                      (s) =>
+                        `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
+                    )
+                    .join("");
+              } catch (err) {
+                container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
+              }
+            }*/
+
       async function loadServices() {
         const container = document.getElementById("servicesList");
         const select = document.getElementById("aptServiceId");
@@ -957,71 +1081,20 @@
           container.innerHTML = items
             .map(
               (s) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
-                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
-                <span class="text-xs text-slate-400">#${s.id}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
-              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
-              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
-            </div>
-            <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
-          </div>
-        `,
-            )
-            .join("");
-
-          select.innerHTML =
-            `<option value="">Select Medical Service...</option>` +
-            items
-              .map(
-                (s) =>
-                  `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
-              )
-              .join("");
-        } catch (err) {
-          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
-        }
-      }*/
-
-      async function loadServices() {
-        const container = document.getElementById("servicesList");
-        const select = document.getElementById("aptServiceId");
-        if (!token) {
-          container.innerHTML = `<p class="text-xs text-slate-400">Login to load medical services...</p>`;
-          select.innerHTML = `<option value="">Select Medical Service...</option>`;
-          return;
-        }
-        try {
-          const res = await fetch(`${API_BASE}/api/v1/services`, {
-            headers: authHeaders(),
-          });
-          const data = await res.json();
-          const items = Array.isArray(data) ? data : data.items || [];
-          if (!items.length) {
-            container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
-            return;
-          }
-          container.innerHTML = items
-            .map(
-              (s) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
-                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
-                <span class="text-xs text-slate-400">#${s.id}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
-              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
-              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
-            </div>
-            ${currentUserRole === "admin" ? `<button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>` : ""}
-          </div>
-        `,
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                      <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                      <span class="text-xs text-slate-400">#${s.id}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+                    <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+                    <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+                  </div>
+                  ${currentUserRole === "admin" ? `<button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>` : ""}
+                </div>
+              `,
             )
             .join("");
 
@@ -1087,39 +1160,38 @@
           showToast(err.message, true);
         }
       }
-/*
-      async function loadAppointments() {
-        const container = document.getElementById("appointmentsList");
-        try {
-          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
-            headers: authHeaders(),
-          });
-          const data = await res.json();
-          const items = Array.isArray(data) ? data : data.items || [];
-          if (!items.length) {
-            container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
-            return;
-          }
-          container.innerHTML = items
-            .map(
-              (a) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
-            </div>
-            <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
-            <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
-            ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
-          </div>
-        `,
-            )
-            .join("");
-        } catch {
-          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
-        }
-      }*/
-
+      /*
+            async function loadAppointments() {
+              const container = document.getElementById("appointmentsList");
+              try {
+                const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+                  headers: authHeaders(),
+                });
+                const data = await res.json();
+                const items = Array.isArray(data) ? data : data.items || [];
+                if (!items.length) {
+                  container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
+                  return;
+                }
+                container.innerHTML = items
+                  .map(
+                    (a) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
+                  </div>
+                  <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+                  <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+                  ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+                </div>
+              `,
+                  )
+                  .join("");
+              } catch {
+                container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
+              }
+            }*/
 
       async function loadAppointments() {
         const container = document.getElementById("appointmentsList");
@@ -1140,25 +1212,22 @@
           container.innerHTML = items
             .map(
               (a) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
-            </div>
-            <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
-            <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
-            ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
-          </div>
-        `,
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
+                  </div>
+                  <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+                  <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+                  ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+                </div>
+              `,
             )
             .join("");
         } catch {
           container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
         }
       }
-
-
-      
 
       async function createAppointment(e) {
         e.preventDefault();
@@ -1211,83 +1280,83 @@
           showToast(err.message, true);
         }
       }
-/*
-      async function searchSop() {
-        const q = document.getElementById("sopSearchQuery").value.trim();
-        if (!q) return;
-        const box = document.getElementById("sopSearchResults");
-        box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
-        try {
-          const res = await fetch(
-            `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
-            {
-              headers: authHeaders(),
-            },
-          );
-          const data = await res.json();
-          if (!res.ok) throw new Error(extractError(data, "Search failed"));
-          const items = Array.isArray(data) ? data : data.results || [];
-          if (!items.length) {
-            box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
-            return;
-          }
-          box.innerHTML = items
-            .map(
-              (item) => `
-          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")}</span>
-              <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
-            </div>
-            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
-          </div>
-        `,
-            )
-            .join("");
-        } catch (err) {
-          box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
-        }
-      }*/
       /*
-      async function searchSop() {
-        const q = document.getElementById("sopSearchQuery").value.trim();
-        if (!q) return;
-        const box = document.getElementById("sopSearchResults");
-        box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
-        try {
-          const res = await fetch(
-            `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
-            {
-              headers: authHeaders(),
-            },
-          );
-          const data = await res.json();
-          if (!res.ok) throw new Error(extractError(data, "Search failed"));
-          const items = Array.isArray(data) ? data : data.results || [];
-          if (!items.length) {
-            box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
-            return;
-          }
-          box.innerHTML = items
-            .map(
-              (item) => `
-          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
-                <button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>
-              </div>
-            </div>
-            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
-          </div>
-        `,
-            )
-            .join("");
-        } catch (err) {
-          box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
-        }
-      }*/
+            async function searchSop() {
+              const q = document.getElementById("sopSearchQuery").value.trim();
+              if (!q) return;
+              const box = document.getElementById("sopSearchResults");
+              box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
+              try {
+                const res = await fetch(
+                  `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+                  {
+                    headers: authHeaders(),
+                  },
+                );
+                const data = await res.json();
+                if (!res.ok) throw new Error(extractError(data, "Search failed"));
+                const items = Array.isArray(data) ? data : data.results || [];
+                if (!items.length) {
+                  box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
+                  return;
+                }
+                box.innerHTML = items
+                  .map(
+                    (item) => `
+                <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")}</span>
+                    <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+                  </div>
+                  <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+                </div>
+              `,
+                  )
+                  .join("");
+              } catch (err) {
+                box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+              }
+            }*/
+      /*
+            async function searchSop() {
+              const q = document.getElementById("sopSearchQuery").value.trim();
+              if (!q) return;
+              const box = document.getElementById("sopSearchResults");
+              box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
+              try {
+                const res = await fetch(
+                  `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+                  {
+                    headers: authHeaders(),
+                  },
+                );
+                const data = await res.json();
+                if (!res.ok) throw new Error(extractError(data, "Search failed"));
+                const items = Array.isArray(data) ? data : data.results || [];
+                if (!items.length) {
+                  box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
+                  return;
+                }
+                box.innerHTML = items
+                  .map(
+                    (item) => `
+                <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+                      <button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>
+                    </div>
+                  </div>
+                  <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+                </div>
+              `,
+                  )
+                  .join("");
+              } catch (err) {
+                box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+              }
+            }*/
 
       async function searchSop() {
         const q = document.getElementById("sopSearchQuery").value.trim();
@@ -1311,25 +1380,23 @@
           box.innerHTML = items
             .map(
               (item) => `
-          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
-                ${currentUserRole === "admin" ? `<button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>` : ""}
-              </div>
-            </div>
-            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
-          </div>
-        `,
+                <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+                      ${currentUserRole === "admin" ? `<button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>` : ""}
+                    </div>
+                  </div>
+                  <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+                </div>
+              `,
             )
             .join("");
         } catch (err) {
           box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
         }
       }
-
-
 
       async function deleteSopChunk(id) {
         if (!confirm(`Delete SOP chunk #${id}?`)) return;
@@ -1340,7 +1407,9 @@
           });
           if (!res.ok) {
             const data = await res.json();
-            throw new Error(extractError(data, "Delete failed (Admin required)"));
+            throw new Error(
+              extractError(data, "Delete failed (Admin required)"),
+            );
           }
           showToast(`SOP chunk #${id} deleted!`);
           searchSop();
