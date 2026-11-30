@@ -670,7 +670,7 @@
           logout();
         }
       }
-
+/*
       function logout() {
         token = "";
         localStorage.removeItem("meddesk_token");
@@ -679,6 +679,18 @@
           Login / Register
         </button>
       `;
+      }
+*/
+      function logout() {
+        token = "";
+        localStorage.removeItem("meddesk_token");
+        document.getElementById("userStatusArea").innerHTML = `
+        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          Login / Register
+        </button>
+      `;
+        loadServices();
+        loadAppointments();
       }
 
       function switchTab(tab) {
@@ -802,10 +814,61 @@
           btn.textContent = "Send";
         }
       }
+/*
+      async function loadServices() {
+        const container = document.getElementById("servicesList");
+        const select = document.getElementById("aptServiceId");
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/services`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map(
+              (s) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                <span class="text-xs text-slate-400">#${s.id}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+            </div>
+            <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
+          </div>
+        `,
+            )
+            .join("");
+
+          select.innerHTML =
+            `<option value="">Select Medical Service...</option>` +
+            items
+              .map(
+                (s) =>
+                  `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
+              )
+              .join("");
+        } catch (err) {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
+        }
+      }*/
 
       async function loadServices() {
         const container = document.getElementById("servicesList");
         const select = document.getElementById("aptServiceId");
+        if (!token) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Login to load medical services...</p>`;
+          select.innerHTML = `<option value="">Select Medical Service...</option>`;
+          return;
+        }
         try {
           const res = await fetch(`${API_BASE}/api/v1/services`, {
             headers: authHeaders(),
@@ -898,7 +961,7 @@
           showToast(err.message, true);
         }
       }
-
+/*
       async function loadAppointments() {
         const container = document.getElementById("appointmentsList");
         try {
@@ -929,7 +992,47 @@
         } catch {
           container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
         }
+      }*/
+
+
+      async function loadAppointments() {
+        const container = document.getElementById("appointmentsList");
+        if (!token) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Login to load appointments...</p>`;
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map(
+              (a) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${escapeHtml(a.status || "scheduled")}</span>
+            </div>
+            <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+            <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+            ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+          </div>
+        `,
+            )
+            .join("");
+        } catch {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
+        }
       }
+
+
+      
 
       async function createAppointment(e) {
         e.preventDefault();
