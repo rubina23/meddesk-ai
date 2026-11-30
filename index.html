@@ -1243,7 +1243,7 @@
                 container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
               }
             }*/
-
+      /*
       async function loadAppointments() {
         const container = document.getElementById("appointmentsList");
         if (!token) {
@@ -1274,6 +1274,154 @@
                 </div>
               `,
             )
+            .join("");
+        } catch {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
+        }
+      }*/
+      /*
+      async function updateAppointmentStatus(id, status) {
+        if (!confirm(`Mark appointment #${id} as ${status}?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments/${id}`, {
+            method: "PATCH",
+            headers: {
+              ...authHeaders(),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status }),
+          });
+          if (!res.ok) throw new Error("Failed to update");
+          await loadAppointments();
+        } catch {
+          alert("Could not update appointment status.");
+        }
+      }
+
+      async function loadAppointments() {
+        const container = document.getElementById("appointmentsList");
+        if (!token) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Login to load appointments...</p>`;
+          return;
+        }
+        const isAdmin =
+          typeof currentUser !== "undefined" &&
+          currentUser?.role?.toUpperCase() === "ADMIN";
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map((a) => {
+              const status = (a.status || "scheduled").toLowerCase();
+              const badgeStyle =
+                status === "cancelled"
+                  ? "bg-rose-50 text-rose-700"
+                  : status === "completed"
+                    ? "bg-slate-100 text-slate-700"
+                    : "bg-teal-50 text-teal-700";
+
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeStyle}">${escapeHtml(status)}</span>
+                  </div>
+                  <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+                  <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+                  ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+                  ${
+                    isAdmin && status === "scheduled"
+                      ? `<div class="pt-1.5 flex justify-end">
+                           <button onclick="updateAppointmentStatus(${a.id}, 'cancelled')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
+                             Cancel Appointment
+                           </button>
+                         </div>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("");
+        } catch {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
+        }
+      }*/
+
+      async function updateAppointmentStatus(id, status) {
+        if (!confirm(`Mark appointment #${id} as ${status}?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments/${id}`, {
+            method: "PATCH",
+            headers: {
+              ...authHeaders(),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status }),
+          });
+          if (!res.ok) throw new Error("Failed to update");
+          await loadAppointments();
+        } catch {
+          alert("Could not update appointment status.");
+        }
+      }
+
+      async function loadAppointments() {
+        const container = document.getElementById("appointmentsList");
+        if (!token) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Login to load appointments...</p>`;
+          return;
+        }
+        const isAdmin = currentUserRole?.toUpperCase() === "ADMIN";
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/appointments`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No appointments booked yet.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map((a) => {
+              const status = (a.status || "scheduled").toLowerCase();
+              const badgeStyle =
+                status === "cancelled"
+                  ? "bg-rose-50 text-rose-700"
+                  : status === "completed"
+                    ? "bg-slate-100 text-slate-700"
+                    : "bg-teal-50 text-teal-700";
+
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-800">${escapeHtml(a.patient_name)} <span class="text-xs font-normal text-slate-400">#${a.id}</span></span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeStyle}">${escapeHtml(status)}</span>
+                  </div>
+                  <div class="text-xs text-slate-500">Service ID: #${a.service_id} • Phone: ${escapeHtml(a.phone || "")}</div>
+                  <div class="text-xs text-slate-500">Scheduled: ${new Date(a.scheduled_for).toLocaleString()}</div>
+                  ${a.notes ? `<div class="text-xs text-slate-400 italic">Note: ${escapeHtml(a.notes)}</div>` : ""}
+                  ${
+                    isAdmin && status === "scheduled"
+                      ? `<div class="pt-1.5 flex justify-end">
+                           <button onclick="updateAppointmentStatus(${a.id}, 'cancelled')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
+                             Cancel Appointment
+                           </button>
+                         </div>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
             .join("");
         } catch {
           container.innerHTML = `<p class="text-xs text-rose-500">Failed to load appointments.</p>`;
