@@ -210,9 +210,16 @@
           id="tab-services"
           class="flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
         >
-          <form
+        <!--
+         <form
             onsubmit="createService(event)"
             class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+          >
+      -->
+          <form
+            id="adminCreateServiceForm"
+            onsubmit="createService(event)"
+            class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
           >
             <h3
               class="text-xs font-bold uppercase tracking-wider text-slate-600"
@@ -394,9 +401,16 @@
           id="tab-knowledge"
           class="hidden flex-1 overflow-y-auto p-5 space-y-5 chat-scroll"
         >
+<!--
           <form
             onsubmit="ingestSop(event)"
             class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+          >
+      -->
+          <form
+            id="adminIngestSopForm"
+            onsubmit="ingestSop(event)"
+            class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
           >
             <h3
               class="text-xs font-bold uppercase tracking-wider text-slate-600"
@@ -531,10 +545,23 @@
     </div>
 
     <script>
+
       const API_BASE = "https://meddesk-ai.onrender.com";
       let token = localStorage.getItem("meddesk_token") || "";
+      let currentUserRole = "";
       let isRegisterMode = false;
       let chatHistory = [];
+
+      // const API_BASE = "https://meddesk-ai.onrender.com";
+      // let token = localStorage.getItem("meddesk_token") || "";
+      // let isRegisterMode = false;
+      // let chatHistory = [];
+
+      function updateAdminUI() {
+        const isAdmin = currentUserRole === "admin";
+        document.getElementById("adminCreateServiceForm").classList.toggle("hidden", !isAdmin);
+        document.getElementById("adminIngestSopForm").classList.toggle("hidden", !isAdmin);
+      }
 
       function showToast(msg, isError = false) {
         const el = document.getElementById("toast");
@@ -646,7 +673,7 @@
           showToast(err.message, true);
         }
       }
-
+/*
       async function loadCurrentUser() {
         if (!token) return;
         try {
@@ -669,7 +696,55 @@
         } catch {
           logout();
         }
+      }*/
+
+
+      async function loadCurrentUser() {
+        if (!token) {
+          currentUserRole = "";
+          updateAdminUI();
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/auth/me`, {
+            headers: authHeaders(),
+          });
+          if (!res.ok) {
+            logout();
+            return;
+          }
+          const user = await res.json();
+          currentUserRole = user.role || "";
+          updateAdminUI();
+          document.getElementById("userStatusArea").innerHTML = `
+          <span class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg">
+            ${escapeHtml(user.full_name || user.email)} <strong class="text-teal-700 uppercase">(${escapeHtml(user.role)})</strong>
+          </span>
+          <button onclick="logout()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">Logout</button>
+        `;
+          loadServices();
+          loadAppointments();
+        } catch {
+          logout();
+        }
       }
+
+      function logout() {
+        token = "";
+        currentUserRole = "";
+        localStorage.removeItem("meddesk_token");
+        updateAdminUI();
+        document.getElementById("userStatusArea").innerHTML = `
+        <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          Login / Register
+        </button>
+      `;
+        document.getElementById("sopSearchResults").innerHTML = "";
+        loadServices();
+        loadAppointments();
+      }
+
+
 /*
       function logout() {
         token = "";
@@ -680,7 +755,7 @@
         </button>
       `;
       }
-*/
+
       function logout() {
         token = "";
         localStorage.removeItem("meddesk_token");
@@ -692,7 +767,7 @@
         loadServices();
         loadAppointments();
       }
-
+*/
       function switchTab(tab) {
         ["services", "appointments", "knowledge"].forEach((t) => {
           document
@@ -860,7 +935,7 @@
           container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
         }
       }*/
-
+/*
       async function loadServices() {
         const container = document.getElementById("servicesList");
         const select = document.getElementById("aptServiceId");
@@ -894,6 +969,57 @@
               <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
             </div>
             <button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>
+          </div>
+        `,
+            )
+            .join("");
+
+          select.innerHTML =
+            `<option value="">Select Medical Service...</option>` +
+            items
+              .map(
+                (s) =>
+                  `<option value="${s.id}">[${escapeHtml(s.code || "")}] ${escapeHtml(s.name)} (BDT ${s.price})</option>`,
+              )
+              .join("");
+        } catch (err) {
+          container.innerHTML = `<p class="text-xs text-rose-500">Failed to load services.</p>`;
+        }
+      }*/
+
+      async function loadServices() {
+        const container = document.getElementById("servicesList");
+        const select = document.getElementById("aptServiceId");
+        if (!token) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Login to load medical services...</p>`;
+          select.innerHTML = `<option value="">Select Medical Service...</option>`;
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/services`, {
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.items || [];
+          if (!items.length) {
+            container.innerHTML = `<p class="text-xs text-slate-400">No services found.</p>`;
+            return;
+          }
+          container.innerHTML = items
+            .map(
+              (s) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(s.code || "")}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
+                <span class="text-xs text-slate-400">#${s.id}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Dept: ${escapeHtml(s.department || "")}</div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(s.description || "")}</p>
+              <div class="text-xs text-teal-700 font-medium mt-1">BDT ${s.price} • Turnaround: ${s.turnaround_hours || 24} hrs</div>
+            </div>
+            ${currentUserRole === "admin" ? `<button onclick="deleteService(${s.id})" class="text-xs text-rose-500 hover:underline shrink-0">Delete</button>` : ""}
           </div>
         `,
             )
@@ -1122,7 +1248,7 @@
           box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
         }
       }*/
-      
+      /*
       async function searchSop() {
         const q = document.getElementById("sopSearchQuery").value.trim();
         if (!q) return;
@@ -1161,7 +1287,49 @@
         } catch (err) {
           box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
         }
+      }*/
+
+      async function searchSop() {
+        const q = document.getElementById("sopSearchQuery").value.trim();
+        if (!q) return;
+        const box = document.getElementById("sopSearchResults");
+        box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+            {
+              headers: authHeaders(),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Search failed"));
+          const items = Array.isArray(data) ? data : data.results || [];
+          if (!items.length) {
+            box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
+            return;
+          }
+          box.innerHTML = items
+            .map(
+              (item) => `
+          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+                ${currentUserRole === "admin" ? `<button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>` : ""}
+              </div>
+            </div>
+            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+        }
       }
+
+
 
       async function deleteSopChunk(id) {
         if (!confirm(`Delete SOP chunk #${id}?`)) return;
