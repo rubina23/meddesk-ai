@@ -82,7 +82,8 @@ class AgentToolExecutor:
                     "code": r.code,
                     "name": r.name,
                     "department": r.department,
-                    "price": r.price,
+                    # "price": r.price,
+                    "price": f"BDT {r.price}",
                     "turnaround_hours": r.turnaround_hours,
                 }
                 for r in rows
