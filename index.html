@@ -882,7 +882,7 @@
       }*/
 
       function formatInline(str) {
-        return escapeHtml(str).replace(
+        return formatInline(str).replace(
           /\*\*(.+?)\*\*/g,
           '<strong class="font-semibold text-slate-800">$1</strong>',
         );
