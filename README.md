@@ -83,7 +83,7 @@
 meddesk-ai/
 ├── alembic/                    # Database migrations (Alembic)
 ├── app/
-│   ├── core/                   # Settings (pydantic-settings), security, custom exceptions
+│   ├── shared/                   # Settings (pydantic-settings), security, custom exceptions
 │   ├── integrations/
 │   │   ├── embeddings/         # Gemini embedding client (384 dimensions)
 │   │   └── llm/                # Groq OpenAI-compatible chat & tool-calling client
@@ -111,7 +111,7 @@ meddesk-ai/
 ### 1. Clone the Repository
 
 ```bash
-git clone <ADD_YOUR_GITHUB_REPO_URL_HERE>
+git clone https://github.com/rubina23/meddesk-ai.git
 cd meddesk-ai
 ```
 
@@ -163,8 +163,9 @@ docker compose up --build -d
 ### 4. Run Database Migrations, Seed Data & SOP Ingestion
 
 ```bash
-docker compose exec api uv run alembic upgrade head
+docker compose exec backend uv run alembic upgrade head
 docker compose exec backend uv run python -m app.scripts.seed
+docker compose exec backend uv run python -m app.scripts.ingest_sop
 ```
 
 The API will be available at `http://localhost:8000/docs` and the MCP endpoint at `http://localhost:8000/mcp`.
