@@ -982,7 +982,7 @@
           showToast(err.message, true);
         }
       }
-
+/*
       async function searchSop() {
         const q = document.getElementById("sopSearchQuery").value.trim();
         if (!q) return;
@@ -1017,6 +1017,64 @@
             .join("");
         } catch (err) {
           box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+        }
+      }*/
+      
+      async function searchSop() {
+        const q = document.getElementById("sopSearchQuery").value.trim();
+        if (!q) return;
+        const box = document.getElementById("sopSearchResults");
+        box.innerHTML = `<p class="text-xs text-slate-400">Searching vector database...</p>`;
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+            {
+              headers: authHeaders(),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(extractError(data, "Search failed"));
+          const items = Array.isArray(data) ? data : data.results || [];
+          if (!items.length) {
+            box.innerHTML = `<p class="text-xs text-slate-400">No matching SOP chunks found.</p>`;
+            return;
+          }
+          box.innerHTML = items
+            .map(
+              (item) => `
+          <div class="p-3 rounded-lg bg-indigo-50/60 border border-indigo-100 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-indigo-900">${escapeHtml(item.document_title || "SOP Chunk")} <span class="text-[10px] font-normal text-slate-400">#${item.id}</span></span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-medium text-indigo-600 bg-white px-1.5 py-0.5 rounded border border-indigo-200">Chunk #${item.chunk_index ?? 0}</span>
+                <button onclick="deleteSopChunk(${item.id})" class="text-[11px] text-rose-500 hover:underline font-medium">Delete</button>
+              </div>
+            </div>
+            <p class="text-slate-700">${escapeHtml(item.content || "")}</p>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          box.innerHTML = `<p class="text-xs text-rose-500">${err.message}</p>`;
+        }
+      }
+
+      async function deleteSopChunk(id) {
+        if (!confirm(`Delete SOP chunk #${id}?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/knowledge/chunks/${id}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(extractError(data, "Delete failed (Admin required)"));
+          }
+          showToast(`SOP chunk #${id} deleted!`);
+          searchSop();
+        } catch (err) {
+          showToast(err.message, true);
         }
       }
 
