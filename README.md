@@ -1,4 +1,4 @@
-# MedDesk AI — Clinic Front-Desk & Diagnostic SOP Assistant
+# MedDesk AI — Smart Diagnostic & Clinic Assistant
 
 **MedDesk AI** is a production-ready AI Agent backend and front-desk assistant built with **FastAPI**, **PostgreSQL (`pgvector`)**, **Groq LLM (`openai/gpt-oss-120b`)**, **Google Gemini Embeddings (`gemini-embedding-001`)**, and **Model Context Protocol (MCP)**. It enables outpatient clinics and diagnostic centers to automate patient preparation guidance (via RAG over Standard Operating Procedures), manage medical service catalogs, and handle patient appointments through both REST APIs and tool-calling AI chat.
 
