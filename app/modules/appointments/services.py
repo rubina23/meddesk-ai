@@ -44,3 +44,4 @@ class AppointmentService:
     async def delete_appointment(self, appointment_id: int) -> None:
         appt = await self.get_appointment(appointment_id)
         await self.repository.delete(appt)
+        

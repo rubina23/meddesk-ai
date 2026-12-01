@@ -70,3 +70,4 @@ class ServiceRepository:
     async def delete(self, service: MedicalService) -> None:
         await self.db.delete(service)
         await self.db.commit()
+        

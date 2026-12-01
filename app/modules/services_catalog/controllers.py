@@ -66,3 +66,4 @@ async def delete_service(
     service: ServiceCatalogService = Depends(get_service_catalog_service),
 ):
     await service.delete_service(service_id)
+    

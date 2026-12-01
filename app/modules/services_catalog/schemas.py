@@ -31,3 +31,4 @@ class ServiceResponse(BaseModel):
     price: float
     turnaround_hours: int
     created_at: datetime
+    

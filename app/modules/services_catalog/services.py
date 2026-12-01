@@ -34,3 +34,4 @@ class ServiceCatalogService:
     async def delete_service(self, service_id: int) -> None:
         service = await self.get_service(service_id)
         await self.repository.delete(service)
+        

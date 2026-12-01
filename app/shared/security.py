@@ -36,3 +36,4 @@ def decode_access_token(token: str) -> int:
         return int(subject)
     except (jwt.PyJWTError, ValueError) as exc:
         raise UnauthorizedError() from exc
+    

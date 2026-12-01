@@ -29,3 +29,4 @@ class AuthService:
 
         token = create_access_token(user_id=user.id)
         return TokenResponse(access_token=token)
+    
