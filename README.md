@@ -7,7 +7,7 @@
 ## Submission Links
 
 - **Live Frontend Web UI:** https://rubina23.github.io/meddesk-ai/
-- **Live Backend & Swagger UI:** [https://meddesk-ai.onrender.com/docs](https://meddesk-ai.onrender.com/docs)
+- **Live Backend & Swagger UI:** [https://meddesk-ai-1.onrender.com/docs](https://meddesk-ai-1.onrender.com/docs)
 - **GitHub Repository:** https://github.com/rubina23/meddesk-ai
 - **Demo Video (Google Drive):** `<ADD_YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE>` _(Ensure sharing is set to "Anyone with the link can view")_
 - **Frontend UI:** Open `index.html` locally or via GitHub Pages (connects directly to the live Render API).
@@ -190,7 +190,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
 
 - **Register (`POST /api/v1/auth/register`):**
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/auth/register"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/auth/register"     -H "Content-Type: application/json"     -d '{
       "email": "admin@meddesk.com",
       "password": "StrongPassword123!",
       "full_name": "Clinic Admin",
@@ -199,7 +199,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
   ```
 - **Login (`POST /api/v1/auth/login`):**
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/auth/login"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/auth/login"     -H "Content-Type: application/json"     -d '{
       "email": "admin@meddesk.com",
       "password": "StrongPassword123!"
     }'
@@ -211,7 +211,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
 - `GET /api/v1/services` — List services (supports department/search filtering)
 - `POST /api/v1/services` — Create a service (**Admin only**, returns `201 Created`):
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/services"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/services"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
       "code": "LAB-LIPID",
       "name": "Lipid Profile Panel",
       "department": "Pathology",
@@ -229,7 +229,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
 - `GET /api/v1/appointments` — List scheduled appointments
 - `POST /api/v1/appointments` — Book an appointment (`201 Created`):
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/appointments"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/appointments"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
       "patient_name": "Tanvir Ahmed",
       "phone": "01711000000",
       "service_id": 1,
@@ -246,7 +246,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
 
 - **Ingest SOP Document (`POST /api/v1/knowledge/ingest` — Admin only):**
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/knowledge/ingest"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/knowledge/ingest"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
       "document_title": "Diagnostic Fasting & Preparation SOP",
       "content": "Lipid profile and fasting blood sugar (FBS) tests require 8 to 12 hours of overnight fasting with plain water only. Tea, coffee, milk, and juice are strictly prohibited."
     }'
@@ -257,7 +257,7 @@ All domain and agent endpoints are versioned under `/api/v1`.
 
 - **Chat (`POST /api/v1/agent/chat`):**
   ```bash
-  curl -X POST "https://meddesk-ai.onrender.com/api/v1/agent/chat"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
+  curl -X POST "https://meddesk-ai-1.onrender.com/api/v1/agent/chat"     -H "Authorization: Bearer <YOUR_JWT_TOKEN>"     -H "Content-Type: application/json"     -d '{
       "message": "How many hours of fasting are required for a lipid profile test, and can the patient drink tea?",
       "history": []
     }'
