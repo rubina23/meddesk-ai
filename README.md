@@ -191,17 +191,21 @@ uv run python -m app.mcp_server.server
 ```
 
 ---
+
 ## API Overview
 
-Full interactive API documentation and live testing are available via **[Swagger UI](https://meddesk-ai-1.onrender.com/docs)**. All domain endpoints are versioned under `/api/v1`:
+Full interactive API documentation and live testing are available via **[Swagger UI](https://meddesk-ai-1.onrender.com/docs)**. Aside from `GET /health`, all domain endpoints are versioned under `/api/v1`:
 
 | Module | Endpoints | Access |
 | :--- | :--- | :--- |
-| **Auth** | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Public / JWT |
-| **Services Catalog** | `GET /services`, `POST`, `PATCH`, `DELETE /services/{id}` | Staff (Read) / Admin (Write) |
-| **Appointments** | `GET`, `POST /appointments`, `PATCH`, `DELETE /appointments/{id}` | Authenticated (`STAFF` / `ADMIN`) |
-| **SOP Knowledge (RAG)** | `POST /knowledge/ingest`, `GET /knowledge/search` | Admin (Ingest) / Staff (Search) |
+| **Health** | `GET /health` | Public |
+| **Authentication** | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Public / JWT |
+| **Medical Services** | `GET /services`, `POST /services`, `GET`, `PATCH`, `DELETE /services/{service_id}` | Staff (Read) / Admin (Write) |
+| **Appointments** | `GET`, `POST /appointments`, `GET`, `PATCH`, `DELETE /appointments/{appointment_id}` | Authenticated (`STAFF` / `ADMIN`) |
+| **SOP Knowledge (RAG)** | `POST /knowledge/ingest`, `GET /knowledge/search`, `DELETE /knowledge/chunks/{chunk_id}` | Admin (Write/Delete) / Staff (Search) |
 | **AI Agent Chat** | `POST /agent/chat` | Authenticated (`STAFF` / `ADMIN`) |
+
+
 
 <!--
 ## API Endpoints & Example Requests
