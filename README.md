@@ -203,7 +203,7 @@ Full interactive API documentation and live testing are available via **[Swagger
 | **SOP Knowledge (RAG)** | `POST /knowledge/ingest`, `GET /knowledge/search` | Admin (Ingest) / Staff (Search) |
 | **AI Agent Chat** | `POST /agent/chat` | Authenticated (`STAFF` / `ADMIN`) |
 
-<!-->
+<!--
 ## API Endpoints & Example Requests
 
 All domain and agent endpoints are versioned under `/api/v1`.
