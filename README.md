@@ -2,6 +2,8 @@
 
 **MedDesk AI** is a production-ready AI Agent backend and front-desk assistant built with **FastAPI**, **PostgreSQL (`pgvector`)**, **Groq LLM (`openai/gpt-oss-120b`)**, **Google Gemini Embeddings (`gemini-embedding-001`)**, and **Model Context Protocol (MCP)**. It enables outpatient clinics and diagnostic centers to automate patient preparation guidance (via RAG over Standard Operating Procedures), manage medical service catalogs, and handle patient appointments through both REST APIs and tool-calling AI chat.
 
+
+
 ---
 
 ## Submission Links
@@ -59,10 +61,12 @@
 ### Core DataFlows
 
 1. **API CRUD Flow:** `Client` → `Controller (/api/v1/...)` → `Depends (DB session, JWT user, role check)` → `Service` → `Repository` → `PostgreSQL` → `Pydantic Response`.
-2. **Agent Chat + Tool Calling Flow:** `Client` → `Agent Controller` → `Agent Service` → `app/integrations/llm/` (Groq) → Model selects database-backed tool (`list_medical_services`, `search_appointments`, etc.) → `Repository` executes SQL query → Tool output sent back to LLM → Grounded final response with `tools_used` trace.
+2. **Agent Chat + Tool Calling Flow:** `Client` → `Agent Controller` → `Agent Service` → `app/integrations/llm/` (Groq) → Model selects database-backed tool (`search_medical_services`, `lookup_appointments`, etc.) → `Repository` executes SQL query → Tool output sent back to LLM → Grounded final response with `tools_used` trace.
 3. **RAG Pipeline Flow:** `Admin` ingests SOP text → Chunked (`350` chars, `50` overlap) → Embedded via `app/integrations/embeddings/` (Gemini `384` dims) → Stored in `sop_chunks` (`pgvector`) → User query embedded → Cosine similarity retrieval → LLM answers strictly from retrieved chunks (or states if no relevant SOP is found).
 4. **MCP Flow:** `MCP Client` connects via Streamable HTTP (`/mcp`) or `stdio` → Invokes MCP Tools, Resource, or Prompt → Calls real Domain/Knowledge Services → Queries PostgreSQL.
 5. **Authentication & RBAC Flow:** `POST /auth/register` hashes passwords and stores user role (`admin` or `staff`) → `POST /auth/login` returns identical error messages for invalid email/password and issues a signed expiring JWT → Protected routes verify JWT and read user role from the database (`admin` required for catalog/SOP writes).
+
+
 
 ---
 
@@ -71,9 +75,10 @@
 - **Backend Framework:** FastAPI (Python 3.12+), managed with `uv` (`pyproject.toml` & `uv.lock`)
 - **Database & ORM:** PostgreSQL with `pgvector`, Async SQLAlchemy (`asyncpg`), Alembic migrations
 - **LLM & Embeddings:** Groq API (`openai/gpt-oss-120b`) for agent reasoning & tool calling; Google Gemini API (`gemini-embedding-001`, 384 dimensions) for semantic vector embeddings
-- **MCP Server:** Official MCP Python SDK supporting both HTTP (`/mcp`) and `stdio` transports
-- **Frontend UI:** Single-page responsive dashboard (`index.html`) built with Tailwind CSS & Vanilla JS
+- **MCP Server:** Official MCP Python SDK (FastMCP) supporting both HTTP (`/mcp`) and `stdio` transports
+- **Frontend UI:** Single-page responsive dashboard (`index.html`) built with Tailwind CSS & Vanilla JS, hosted on GitHub Pages
 - **Containerization & Hosting:** Docker, Docker Compose, Render Cloud
+
 
 ---
 
@@ -104,7 +109,23 @@ meddesk-ai/
 └── .env.example
 ```
 
+
+
+
+### Exposed MCP Capabilities
 ---
+
+The MCP server (`app/mcp_server/server.py`) connects directly to the PostgreSQL database via `SessionLocal` and domain services, supporting both **Streamable HTTP (`/mcp`)** and **`stdio`** transports:
+
+- **MCP Tools (2):**
+  - `list_services_tool(search, department)` — Queries the `ServiceCatalogService` to search available medical services/tests by keyword or department, returning `id`, `code`, `name`, `department`, `price`, and `turnaround_hours`.
+  - `get_appointments_tool(patient_name, status)` — Queries the `AppointmentService` to retrieve patient appointments filtered by `patient_name` or `status` (`scheduled`, `completed`, `cancelled`).
+- **MCP Resource (1):**
+  - `meddesk://sop/overview` (`sop_overview_resource`) — Exposes a read-only overview of ingested clinic SOP documents and stored chunks from PostgreSQL (`KnowledgeRepository`).
+- **MCP Prompt (1):**
+  - `clinic_triage_prompt(patient_complaint, department)` — Generates a structured front-desk and triage checklist prompt guiding staff through urgent red-flag checks, service pricing/turnaround verification, and SOP-grounded next steps.
+
+
 
 ## Local Setup & Installation
 
@@ -140,21 +161,10 @@ EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIM=384
 ```
 
-### Exposed MCP Capabilities
-
-The MCP server (`app/mcp_server/server.py`) connects directly to the PostgreSQL database via `SessionLocal` and domain services, supporting both **Streamable HTTP (`/mcp`)** and **`stdio`** transports:
-
-- **MCP Tools (2):**
-  - `list_services_tool(search, department)` — Queries the `ServiceCatalogService` to search available medical services/tests by keyword or department, returning `id`, `code`, `name`, `department`, `price`, and `turnaround_hours`.
-  - `get_appointments_tool(patient_name, status)` — Queries the `AppointmentService` to retrieve patient appointments filtered by `patient_name` or `status` (`scheduled`, `completed`, `cancelled`).
-- **MCP Resource (1):**
-  - `meddesk://sop/overview` (`sop_overview_resource`) — Exposes a read-only overview of ingested clinic SOP documents and stored chunks from PostgreSQL (`KnowledgeRepository`).
-- **MCP Prompt (1):**
-  - `clinic_triage_prompt(patient_complaint, department)` — Generates a structured front-desk and triage checklist prompt guiding staff through urgent red-flag checks, service pricing/turnaround verification, and SOP-grounded next steps.
 
 ### 3. Run with Docker Compose (Recommended)
 
-Start the FastAPI backend, local embeddings server, and PostgreSQL (`pgvector`) database (Alembic migrations run automatically on backend startup):
+Start the FastAPI backend, and PostgreSQL (`pgvector`) database (Alembic migrations run automatically on backend startup):
 
 ```bash
 docker compose up --build -d
@@ -262,3 +272,5 @@ All domain and agent endpoints are versioned under `/api/v1`.
       "history": []
     }'
   ```
+
+
