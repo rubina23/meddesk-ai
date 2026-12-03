@@ -61,7 +61,7 @@
 ### Core DataFlows
 
 1. **API CRUD Flow:** `Client` → `Controller (/api/v1/...)` → `Depends (DB session, JWT user, role check)` → `Service` → `Repository` → `PostgreSQL` → `Pydantic Response`.
-2. **Agent Chat + Tool Calling Flow:** `Client` → `Agent Controller` → `Agent Service` → `app/integrations/llm/` (Groq) → Model selects database-backed tool (`search_medical_services`, `lookup_appointments`, etc.) → `Repository` executes SQL query → Tool output sent back to LLM → Grounded final response with `tools_used` trace.
+2. **Agent Chat + Tool Calling Flow:** `Client` → `Agent Controller` → `Agent Service` → `app/integrations/llm/` (Groq) → Model selects database-backed tool (`search_medical_services`, `lookup_appointments`.) → `Repository` executes SQL query → Tool output sent back to LLM → Grounded final response with `tools_used` trace.
 3. **RAG Pipeline Flow:** `Admin` ingests SOP text → Chunked (`350` chars, `50` overlap) → Embedded via `app/integrations/embeddings/` (Gemini `384` dims) → Stored in `sop_chunks` (`pgvector`) → User query embedded → Cosine similarity retrieval → LLM answers strictly from retrieved chunks (or states if no relevant SOP is found).
 4. **MCP Flow:** `MCP Client` connects via Streamable HTTP (`/mcp`) or `stdio` → Invokes MCP Tools, Resource, or Prompt → Calls real Domain/Knowledge Services → Queries PostgreSQL.
 5. **Authentication & RBAC Flow:** `POST /auth/register` hashes passwords and stores user role (`admin` or `staff`) → `POST /auth/login` returns identical error messages for invalid email/password and issues a signed expiring JWT → Protected routes verify JWT and read user role from the database (`admin` required for catalog/SOP writes).
@@ -191,7 +191,19 @@ uv run python -m app.mcp_server.server
 ```
 
 ---
+## API Overview
 
+Full interactive API documentation and live testing are available via **[Swagger UI](https://meddesk-ai-1.onrender.com/docs)**. All domain endpoints are versioned under `/api/v1`:
+
+| Module | Endpoints | Access |
+| :--- | :--- | :--- |
+| **Auth** | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Public / JWT |
+| **Services Catalog** | `GET /services`, `POST`, `PATCH`, `DELETE /services/{id}` | Staff (Read) / Admin (Write) |
+| **Appointments** | `GET`, `POST /appointments`, `PATCH`, `DELETE /appointments/{id}` | Authenticated (`STAFF` / `ADMIN`) |
+| **SOP Knowledge (RAG)** | `POST /knowledge/ingest`, `GET /knowledge/search` | Admin (Ingest) / Staff (Search) |
+| **AI Agent Chat** | `POST /agent/chat` | Authenticated (`STAFF` / `ADMIN`) |
+
+<!-->
 ## API Endpoints & Example Requests
 
 All domain and agent endpoints are versioned under `/api/v1`.
@@ -272,5 +284,5 @@ All domain and agent endpoints are versioned under `/api/v1`.
       "history": []
     }'
   ```
-
+-->
 
