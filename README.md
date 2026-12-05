@@ -2,8 +2,6 @@
 
 **MedDesk AI** is a production-ready AI Agent backend and front-desk assistant built with **FastAPI**, **PostgreSQL (`pgvector`)**, **Groq LLM (`openai/gpt-oss-120b`)**, **Google Gemini Embeddings (`gemini-embedding-001`)**, and **Model Context Protocol (MCP)**. It enables outpatient clinics and diagnostic centers to automate patient preparation guidance (via RAG over Standard Operating Procedures), manage medical service catalogs, and handle patient appointments through both REST APIs and tool-calling AI chat.
 
-
-
 ---
 
 ## Submission Links
@@ -11,7 +9,7 @@
 - **Live Frontend Web UI:** https://rubina23.github.io/meddesk-ai/
 - **Live Backend & Swagger UI:** [https://meddesk-ai-1.onrender.com/docs](https://meddesk-ai-1.onrender.com/docs)
 - **GitHub Repository:** https://github.com/rubina23/meddesk-ai
-- **Demo Video (Google Drive):** `<ADD_YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE>` _(Ensure sharing is set to "Anyone with the link can view")_
+<!--- **Demo Video (Google Drive):** `<ADD_YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE>` _(Ensure sharing is set to "Anyone with the link can view")_-->
 - **Frontend UI:** Open `index.html` locally or via GitHub Pages (connects directly to the live Render API).
 
 ---
@@ -66,8 +64,6 @@
 4. **MCP Flow:** `MCP Client` connects via Streamable HTTP (`/mcp`) or `stdio` → Invokes MCP Tools, Resource, or Prompt → Calls real Domain/Knowledge Services → Queries PostgreSQL.
 5. **Authentication & RBAC Flow:** `POST /auth/register` hashes passwords and stores user role (`admin` or `staff`) → `POST /auth/login` returns identical error messages for invalid email/password and issues a signed expiring JWT → Protected routes verify JWT and read user role from the database (`admin` required for catalog/SOP writes).
 
-
-
 ---
 
 ## Tech Stack
@@ -78,7 +74,6 @@
 - **MCP Server:** Official MCP Python SDK (FastMCP) supporting both HTTP (`/mcp`) and `stdio` transports
 - **Frontend UI:** Single-page responsive dashboard (`index.html`) built with Tailwind CSS & Vanilla JS, hosted on GitHub Pages
 - **Containerization & Hosting:** Docker, Docker Compose, Render Cloud
-
 
 ---
 
@@ -109,10 +104,8 @@ meddesk-ai/
 └── .env.example
 ```
 
-
-
-
 ### Exposed MCP Capabilities
+
 ---
 
 The MCP server (`app/mcp_server/server.py`) connects directly to the PostgreSQL database via `SessionLocal` and domain services, supporting both **Streamable HTTP (`/mcp`)** and **`stdio`** transports:
@@ -124,8 +117,6 @@ The MCP server (`app/mcp_server/server.py`) connects directly to the PostgreSQL 
   - `meddesk://sop/overview` (`sop_overview_resource`) — Exposes a read-only overview of ingested clinic SOP documents and stored chunks from PostgreSQL (`KnowledgeRepository`).
 - **MCP Prompt (1):**
   - `clinic_triage_prompt(patient_complaint, department)` — Generates a structured front-desk and triage checklist prompt guiding staff through urgent red-flag checks, service pricing/turnaround verification, and SOP-grounded next steps.
-
-
 
 ## Local Setup & Installation
 
@@ -161,7 +152,6 @@ EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_DIM=384
 ```
 
-
 ### 3. Run with Docker Compose (Recommended)
 
 Start the FastAPI backend, and PostgreSQL (`pgvector`) database (Alembic migrations run automatically on backend startup):
@@ -196,16 +186,14 @@ uv run python -m app.mcp_server.server
 
 Full interactive API documentation and live testing are available via **[Swagger UI](https://meddesk-ai-1.onrender.com/docs)**. Aside from `GET /health`, all domain endpoints are versioned under `/api/v1`:
 
-| Module | Endpoints | Access |
-| :--- | :--- | :--- |
-| **Health** | `GET /health` | Public |
-| **Authentication** | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Public / JWT |
-| **Medical Services** | `GET /services`, `POST /services`, `GET`, `PATCH`, `DELETE /services/{service_id}` | Staff (Read) / Admin (Write) |
-| **Appointments** | `GET`, `POST /appointments`, `GET`, `PATCH`, `DELETE /appointments/{appointment_id}` | Authenticated (`STAFF` / `ADMIN`) |
+| Module                  | Endpoints                                                                                | Access                                |
+| :---------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------ |
+| **Health**              | `GET /health`                                                                            | Public                                |
+| **Authentication**      | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`                                | Public / JWT                          |
+| **Medical Services**    | `GET /services`, `POST /services`, `GET`, `PATCH`, `DELETE /services/{service_id}`       | Staff (Read) / Admin (Write)          |
+| **Appointments**        | `GET`, `POST /appointments`, `GET`, `PATCH`, `DELETE /appointments/{appointment_id}`     | Authenticated (`STAFF` / `ADMIN`)     |
 | **SOP Knowledge (RAG)** | `POST /knowledge/ingest`, `GET /knowledge/search`, `DELETE /knowledge/chunks/{chunk_id}` | Admin (Write/Delete) / Staff (Search) |
-| **AI Agent Chat** | `POST /agent/chat` | Authenticated (`STAFF` / `ADMIN`) |
-
-
+| **AI Agent Chat**       | `POST /agent/chat`                                                                       | Authenticated (`STAFF` / `ADMIN`)     |
 
 <!--
 ## API Endpoints & Example Requests
@@ -289,4 +277,3 @@ All domain and agent endpoints are versioned under `/api/v1`.
     }'
   ```
 -->
-
